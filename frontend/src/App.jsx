@@ -4,6 +4,7 @@ import { Link, Navigate, Outlet, Route, Routes, useNavigate } from "react-router
 import { useAuth } from "./context/useAuth";
 import EventDetail from "./features/events/EventDetail";
 import EventDiscovery from "./features/events/EventDiscovery";
+import OrganizerDashboard from "./features/organizer/OrganizerDashboard";
 import MyTickets from "./features/tickets/MyTickets";
 import { AUTH_EXPIRED_EVENT } from "./lib/api";
 
@@ -136,56 +137,6 @@ function AuthPage({ mode }) {
   );
 }
 
-function Workspace() {
-  const { user, logout } = useAuth();
-  const navigate = useNavigate();
-  const [loading, setLoading] = useState(false);
-
-  async function handleLogout() {
-    setLoading(true);
-
-    try {
-      await logout();
-    } finally {
-      navigate("/login", { replace: true });
-    }
-  }
-
-  return (
-    <main className="workspace">
-      <header className="topbar">
-        <Link to="/" className="brand">
-          eventin<span>.</span>
-        </Link>
-
-        <button type="button" className="secondary-button" onClick={handleLogout} disabled={loading}>
-          {loading ? "Signing out..." : "Sign out"}
-        </button>
-      </header>
-
-      <section className="welcome-card">
-        <p className="eyebrow">YOUR WORKSPACE</p>
-
-        <h1>Welcome, {user.name}</h1>
-
-        <p>You are signed in to EventIn.</p>
-
-        <div className="account-details">
-          <div>
-            <span>Account</span>
-            <strong>{user.email}</strong>
-          </div>
-
-          <div>
-            <span>Role</span>
-            <strong className="role-label">{user.role}</strong>
-          </div>
-        </div>
-      </section>
-    </main>
-  );
-}
-
 export default function App() {
   const navigate = useNavigate();
   const { clearAuth } = useAuth();
@@ -218,7 +169,7 @@ export default function App() {
       </Route>
 
       <Route element={<RoleGuard role="organizer" />}>
-        <Route path="/organizer" element={<Workspace />} />
+        <Route path="/organizer" element={<OrganizerDashboard />} />
       </Route>
 
       <Route path="*" element={<HomeRedirect />} />

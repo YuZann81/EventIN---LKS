@@ -20,6 +20,7 @@ Route::prefix('v1')->group(function () {
 
         // Organizer-only endpoints
         Route::middleware('organizer')->group(function () {
+            Route::get('/organizer/events', [OrganizerEventController::class, 'index']);
             Route::post('/events', [OrganizerEventController::class, 'store']);
             Route::put('/events/{slug}', [OrganizerEventController::class, 'update']);
             Route::post('/events/{slug}/publish', [OrganizerEventController::class, 'publish']);

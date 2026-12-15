@@ -12,6 +12,29 @@ use Illuminate\Validation\Rule;
 
 class OrganizerEventController extends Controller
 {
+    public function index(Request $request): JsonResponse
+    {
+        $events = $request->user()
+            ->events()
+            ->with([
+                'sessions' => function ($query) {
+                    $query->withCount([
+                        'registrations as occupied_quota' => function ($query) {
+                            $query->whereIn('status', [
+                                'registered',
+                                'checked_in',
+                            ]);
+                        },
+                    ])->orderBy('start_time');
+                },
+            ])
+            ->withCount('sessions')
+            ->orderByDesc('created_at')
+            ->paginate(10);
+
+        return response()->json($events);
+    }
+
     public function store(Request $request): JsonResponse
     {
         $data = $request->validate([
