@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, Navigate, Outlet, Route, Routes, useNavigate } from "react-router-dom";
 
 import { useAuth } from "./context/useAuth";
+import EventDiscovery from "./features/events/EventDiscovery";
 import { AUTH_EXPIRED_EVENT } from "./lib/api";
 
 import "./App.css";
@@ -209,7 +210,7 @@ export default function App() {
       <Route path="/register" element={<AuthPage mode="register" />} />
 
       <Route element={<RoleGuard role="participant" />}>
-        <Route path="/participant" element={<Workspace />} />
+        <Route path="/participant" element={<EventDiscovery />} />
       </Route>
 
       <Route element={<RoleGuard role="organizer" />}>
