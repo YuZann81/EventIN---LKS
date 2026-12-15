@@ -1,6 +1,9 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, Navigate, Outlet, Route, Routes, useNavigate } from "react-router-dom";
-import { useAuth } from "./context/AuthContext";
+
+import { useAuth } from "./context/useAuth";
+import { AUTH_EXPIRED_EVENT } from "./lib/api";
+
 import "./App.css";
 
 function homePath(role) {
@@ -43,14 +46,17 @@ function AuthPage({ mode }) {
   const [loading, setLoading] = useState(false);
 
   function updateField(event) {
-    setForm({
-      ...form,
-      [event.target.name]: event.target.value,
-    });
+    const { name, value } = event.target;
+
+    setForm((current) => ({
+      ...current,
+      [name]: value,
+    }));
   }
 
   async function handleSubmit(event) {
     event.preventDefault();
+
     setLoading(true);
     setError("");
     setErrors({});
@@ -76,39 +82,45 @@ function AuthPage({ mode }) {
     <main className="auth-page">
       <section className="auth-card">
         <Link to="/" className="brand">
-          EventIn<span>.</span>
+          eventin<span>.</span>
         </Link>
 
         <div className="auth-heading">
           <p className="eyebrow">EVENT MANAGEMENT PLATFORM</p>
+
           <h1>{isLogin ? "Welcome back" : "Create your account"}</h1>
+
           <p>{isLogin ? "Sign in to continue to EventIn." : "Create an account to join events."}</p>
         </div>
 
-        {error && <div className="alert-error">{error}</div>}
+        {error && (
+          <div className="alert-error" role="alert">
+            {error}
+          </div>
+        )}
 
         <form onSubmit={handleSubmit} className="auth-form">
           {!isLogin && (
             <label>
               Full name
-              <input name="name" value={form.name} onChange={updateField} placeholder="Your name" required autoComplete="name" />
+              <input name="name" value={form.name} onChange={updateField} placeholder="Your name" autoComplete="name" required />
               {errors.name && <small>{errors.name[0]}</small>}
             </label>
           )}
 
           <label>
             Email address
-            <input name="email" type="email" value={form.email} onChange={updateField} placeholder="you@example.com" required autoComplete="email" />
+            <input name="email" type="email" value={form.email} onChange={updateField} placeholder="you@example.com" autoComplete="email" required />
             {errors.email && <small>{errors.email[0]}</small>}
           </label>
 
           <label>
             Password
-            <input name="password" type="password" value={form.password} onChange={updateField} placeholder="Enter your password" required autoComplete={isLogin ? "current-password" : "new-password"} minLength={isLogin ? undefined : 8} />
+            <input name="password" type="password" value={form.password} onChange={updateField} placeholder="Enter your password" autoComplete={isLogin ? "current-password" : "new-password"} minLength={isLogin ? undefined : 8} required />
             {errors.password && <small>{errors.password[0]}</small>}
           </label>
 
-          <button className="primary-button" disabled={loading}>
+          <button type="submit" className="primary-button" disabled={loading}>
             {loading ? "Please wait..." : isLogin ? "Sign in" : "Create account"}
           </button>
         </form>
@@ -140,16 +152,19 @@ function Workspace() {
     <main className="workspace">
       <header className="topbar">
         <Link to="/" className="brand">
-          EventIn<span>.</span>
+          eventin<span>.</span>
         </Link>
-        <button className="secondary-button" onClick={handleLogout} disabled={loading}>
+
+        <button type="button" className="secondary-button" onClick={handleLogout} disabled={loading}>
           {loading ? "Signing out..." : "Sign out"}
         </button>
       </header>
 
       <section className="welcome-card">
         <p className="eyebrow">YOUR WORKSPACE</p>
+
         <h1>Welcome, {user.name}</h1>
+
         <p>You are signed in to EventIn.</p>
 
         <div className="account-details">
@@ -157,6 +172,7 @@ function Workspace() {
             <span>Account</span>
             <strong>{user.email}</strong>
           </div>
+
           <div>
             <span>Role</span>
             <strong className="role-label">{user.role}</strong>
@@ -168,10 +184,28 @@ function Workspace() {
 }
 
 export default function App() {
+  const navigate = useNavigate();
+  const { clearAuth } = useAuth();
+
+  useEffect(() => {
+    function handleAuthExpired() {
+      clearAuth();
+      navigate("/login", { replace: true });
+    }
+
+    window.addEventListener(AUTH_EXPIRED_EVENT, handleAuthExpired);
+
+    return () => {
+      window.removeEventListener(AUTH_EXPIRED_EVENT, handleAuthExpired);
+    };
+  }, [clearAuth, navigate]);
+
   return (
     <Routes>
       <Route path="/" element={<HomeRedirect />} />
+
       <Route path="/login" element={<AuthPage mode="login" />} />
+
       <Route path="/register" element={<AuthPage mode="register" />} />
 
       <Route element={<RoleGuard role="participant" />}>

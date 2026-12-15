@@ -1,30 +1,53 @@
-@import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap");
-
 :root {
-    font-family: "DM Sans", sans-serif;
-    color: #20212a;
-    background: #f6f7fb;
+    /* Official EventIn palette */
+    --color-primary: #dc3c0c;
+    --color-primary-dark: #691f0c;
+    --color-warm: #d3c0b2;
+    --color-muted: #7a7a78;
+    --color-surface: #e1e1e1;
+    --color-ink: #1d1816;
+
+    /* Derived semantic tokens */
+    --color-border: color-mix(in srgb, var(--color-ink) 18%, transparent);
+    --color-border-strong: color-mix(in srgb, var(--color-ink) 35%, transparent);
+    --color-primary-soft: color-mix(in srgb, var(--color-primary) 10%, var(--color-surface));
+    --color-danger: var(--color-primary-dark);
+
+    /* Typography */
+    --font-body: "DM Sans", "Segoe UI", sans-serif;
+    --font-display: Georgia, "Times New Roman", serif;
+
+    font-family: var(--font-body);
+    color: var(--color-ink);
+    background: var(--color-surface);
+
     font-synthesis: none;
     text-rendering: optimizeLegibility;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-
-    font-optical-sizing: auto;
-    font-weight: 400;
 }
 
 * {
     box-sizing: border-box;
 }
 
+html {
+    min-width: 320px;
+    scroll-behavior: smooth;
+}
+
 body {
-    margin: 0;
     min-width: 320px;
     min-height: 100vh;
+    margin: 0;
+    font-family: var(--font-body);
+    background: var(--color-surface);
 }
 
 button,
-input {
+input,
+textarea,
+select {
     font: inherit;
 }
 
@@ -34,12 +57,17 @@ button {
 
 button:disabled {
     cursor: not-allowed;
-    opacity: 0.65;
+    opacity: 0.55;
 }
 
 a {
     color: inherit;
     text-decoration: none;
+}
+
+img {
+    display: block;
+    max-width: 100%;
 }
 
 #root {

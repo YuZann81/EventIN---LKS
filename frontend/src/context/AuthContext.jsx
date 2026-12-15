@@ -1,7 +1,7 @@
-import { createContext, useContext, useState } from "react";
-import { api } from "../lib/api";
+import { useCallback, useState } from "react";
 
-const AuthContext = createContext(null);
+import { AuthContext } from "./auth-context";
+import { api } from "../lib/api";
 
 function readStoredUser() {
   try {
@@ -16,8 +16,17 @@ export function AuthProvider({ children }) {
 
   const [user, setUser] = useState(readStoredUser);
 
+  const clearAuth = useCallback(() => {
+    localStorage.removeItem("eventin_token");
+    localStorage.removeItem("eventin_user");
+
+    setToken(null);
+    setUser(null);
+  }, []);
+
   function saveAuth(data) {
     localStorage.setItem("eventin_token", data.token);
+
     localStorage.setItem("eventin_user", JSON.stringify(data.user));
 
     setToken(data.token);
@@ -32,6 +41,7 @@ export function AuthProvider({ children }) {
     });
 
     saveAuth(data);
+
     return data;
   }
 
@@ -43,6 +53,7 @@ export function AuthProvider({ children }) {
     });
 
     saveAuth(data);
+
     return data;
   }
 
@@ -55,10 +66,7 @@ export function AuthProvider({ children }) {
         });
       }
     } finally {
-      localStorage.removeItem("eventin_token");
-      localStorage.removeItem("eventin_user");
-      setToken(null);
-      setUser(null);
+      clearAuth();
     }
   }
 
@@ -70,20 +78,11 @@ export function AuthProvider({ children }) {
         login,
         register,
         logout,
+        clearAuth,
         isAuthenticated: Boolean(token && user),
       }}
     >
       {children}
     </AuthContext.Provider>
   );
-}
-
-export function useAuth() {
-  const context = useContext(AuthContext);
-
-  if (!context) {
-    throw new Error("useAuth must be used inside AuthProvider");
-  }
-
-  return context;
 }
