@@ -28,6 +28,8 @@ export default function ParticipantHeader() {
           <NavLink to="/participant" end>
             Discover
           </NavLink>
+
+          <NavLink to="/participant/tickets">My tickets</NavLink>
         </nav>
 
         <div className="header-account">

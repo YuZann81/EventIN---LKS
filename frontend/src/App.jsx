@@ -4,6 +4,7 @@ import { Link, Navigate, Outlet, Route, Routes, useNavigate } from "react-router
 import { useAuth } from "./context/useAuth";
 import EventDetail from "./features/events/EventDetail";
 import EventDiscovery from "./features/events/EventDiscovery";
+import MyTickets from "./features/tickets/MyTickets";
 import { AUTH_EXPIRED_EVENT } from "./lib/api";
 
 import "./App.css";
@@ -213,6 +214,7 @@ export default function App() {
       <Route element={<RoleGuard role="participant" />}>
         <Route path="/participant" element={<EventDiscovery />} />
         <Route path="/participant/events/:slug" element={<EventDetail />} />
+        <Route path="/participant/tickets" element={<MyTickets />} />
       </Route>
 
       <Route element={<RoleGuard role="organizer" />}>
